@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+@import './lib/styles/motion.css';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
+ * DLSL Registrar Queueing System — 60-30-10 Semantic CSS Variable Architecture
+ * 60% Dominant:  Canvas background
+ * 30% Secondary: Elevated surfaces, borders, neutral typography
+ * 10% Accent:    Official La Salle Green (#00703C light / #1FA362 dark)
+ */
+:root,
+[data-theme='light'] {
+	color-scheme: light;
+
+	/* 60% Dominant Canvas */
+	--theme-canvas: #f7f9f7;
+
+	/* 30% Secondary Surfaces & Structural Hierarchy */
+	--theme-surface: #ffffff;
+	--theme-surface-subtle: #eff3ef;
+	--theme-surface-elevated: #ffffff;
+	--theme-border: #e1e8e2;
+	--theme-border-strong: #c6d3c8;
+
+	/* Typography / Ink */
+	--theme-ink: #111814;
+	--theme-ink-secondary: #435248;
+	--theme-ink-muted: #68786d;
+
+	/* 10% Accent — Official La Salle Green */
+	--theme-primary: #00703c;
+	--theme-primary-hover: #005b30;
+	--theme-primary-subtle: #eaf4ee;
+	--theme-primary-ink: #ffffff;
+
+	/* Secondary Action Surface */
+	--theme-secondary: #edf2ee;
+	--theme-secondary-hover: #dfe8e1;
+	--theme-secondary-ink: #16211a;
+
+	/* Functional Destructive (Muted, high contrast, never loud) */
+	--theme-danger: #9f2d2d;
+	--theme-danger-hover: #812323;
+	--theme-danger-subtle: #fbf0f0;
+	--theme-danger-ink: #ffffff;
+
+	/* Focus Ring */
+	--theme-ring: #00703c;
+
+	/* Motion Tokens */
+	--duration-fast: 150ms;
+	--duration-base: 260ms;
+	--duration-slow: 420ms;
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+
+	/* 60% Dominant Canvas */
+	--theme-canvas: #0b0f0c;
+
+	/* 30% Secondary Surfaces & Structural Hierarchy */
+	--theme-surface: #131915;
+	--theme-surface-subtle: #1a221d;
+	--theme-surface-elevated: #1c251f;
+	--theme-border: #232e27;
+	--theme-border-strong: #34443a;
+
+	/* Typography / Ink */
+	--theme-ink: #edf2ee;
+	--theme-ink-secondary: #b4c2b8;
+	--theme-ink-muted: #7f9084;
+
+	/* 10% Accent — Accessible La Salle Green for Dark Mode */
+	--theme-primary: #1fa362;
+	--theme-primary-hover: #27b870;
+	--theme-primary-subtle: #112a1d;
+	--theme-primary-ink: #06150c;
+
+	/* Secondary Action Surface */
+	--theme-secondary: #1b241e;
+	--theme-secondary-hover: #243028;
+	--theme-secondary-ink: #e5ede7;
+
+	/* Functional Destructive */
+	--theme-danger: #d45b5b;
+	--theme-danger-hover: #e06c6c;
+	--theme-danger-subtle: #2b1616;
+	--theme-danger-ink: #170808;
+
+	/* Focus Ring */
+	--theme-ring: #1fa362;
+}
+
+@theme inline {
+	--color-canvas: var(--theme-canvas);
+	--color-surface: var(--theme-surface);
+	--color-surface-subtle: var(--theme-surface-subtle);
+	--color-surface-elevated: var(--theme-surface-elevated);
+	--color-line: var(--theme-border);
+	--color-line-strong: var(--theme-border-strong);
+
+	--color-ink: var(--theme-ink);
+	--color-ink-secondary: var(--theme-ink-secondary);
+	--color-ink-muted: var(--theme-ink-muted);
+
+	--color-primary: var(--theme-primary);
+	--color-primary-hover: var(--theme-primary-hover);
+	--color-primary-subtle: var(--theme-primary-subtle);
+	--color-primary-ink: var(--theme-primary-ink);
+
+	--color-secondary: var(--theme-secondary);
+	--color-secondary-hover: var(--theme-secondary-hover);
+	--color-secondary-ink: var(--theme-secondary-ink);
+
+	--color-danger: var(--theme-danger);
+	--color-danger-hover: var(--theme-danger-hover);
+	--color-danger-subtle: var(--theme-danger-subtle);
+	--color-danger-ink: var(--theme-danger-ink);
+
+	--color-ring: var(--theme-ring);
+
+	--font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--ease-expo: var(--ease-out-expo);
+	--ease-standard: var(--ease-standard);
+}
+
+@layer base {
+	html {
+		font-family: var(--font-sans);
+		background-color: var(--theme-canvas);
+		color: var(--theme-ink);
+		scroll-behavior: smooth;
+	}
+
+	body {
+		min-height: 100dvh;
+		transition:
+			background-color var(--duration-base) var(--ease-standard),
+			color var(--duration-base) var(--ease-standard);
+	}
+
+	:focus-visible {
+		outline: var(--spacing-0\.5, 2px) solid var(--theme-ring);
+		outline-offset: var(--spacing-0\.5, 2px);
+	}
+}

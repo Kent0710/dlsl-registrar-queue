@@ -1,0 +1,90 @@
+/*
+ * Custom Micro-Animations and Page Transitions
+ * All timings and easings consume CSS custom properties from app.css.
+ */
+
+@keyframes page-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(var(--spacing-1));
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes page-fade-out {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(calc(var(--spacing-1) * -1));
+	}
+}
+
+@keyframes ticket-enter {
+	from {
+		opacity: 0;
+		transform: translateY(var(--spacing-2)) scale(0.98);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes sheet-enter {
+	from {
+		opacity: 0;
+		transform: translateY(var(--spacing-4));
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes call-ring-pulse {
+	0% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--theme-primary) 42%, transparent);
+	}
+	70% {
+		box-shadow: 0 0 0 var(--spacing-3) color-mix(in srgb, var(--theme-primary) 0%, transparent);
+	}
+	100% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--theme-primary) 0%, transparent);
+	}
+}
+
+::view-transition-old(root) {
+	animation: var(--duration-fast) var(--ease-standard) both page-fade-out;
+}
+
+::view-transition-new(root) {
+	animation: var(--duration-base) var(--ease-out-expo) both page-fade-in;
+}
+
+.animate-ticket-enter {
+	animation: ticket-enter var(--duration-slow) var(--ease-out-expo) both;
+}
+
+.animate-sheet-enter {
+	animation: sheet-enter var(--duration-base) var(--ease-out-expo) both;
+}
+
+.animate-call-ring {
+	animation: call-ring-pulse 2s var(--ease-out-expo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root),
+	.animate-ticket-enter,
+	.animate-sheet-enter,
+	.animate-call-ring {
+		animation: none !important;
+	}
+}
