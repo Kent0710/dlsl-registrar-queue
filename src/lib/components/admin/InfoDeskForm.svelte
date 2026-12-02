@@ -14,12 +14,9 @@
 	let submitting = $state(false);
 </script>
 
-<section
-	aria-labelledby="info-desk-heading"
-	class="rounded-2xl border border-line bg-surface p-5 sm:p-6"
->
+<section aria-labelledby="info-desk-heading" class="py-1">
 	<div class="flex flex-col gap-1 border-b border-line pb-4">
-		<p class="text-xs font-semibold tracking-widest text-primary uppercase">
+		<p class="text-sm font-medium text-primary">
 			Information Desk
 		</p>
 		<h1 id="info-desk-heading" class="text-lg font-semibold tracking-tight text-ink">
@@ -49,22 +46,20 @@
 				}
 			};
 		}}
-		class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end"
+		class="mt-5 flex flex-col gap-4"
 	>
-		<div class="flex-1">
-			<Input
-				id="student-name-input"
-				name="studentName"
-				label="Student Full Name"
-				autocomplete="off"
-				placeholder="Dela Cruz, Juan"
-				bind:value={studentName}
-				{error}
-				required
-			/>
-		</div>
-		<Button type="submit" variant="primary" loading={submitting}>
-			Issue Number
+		<Input
+			id="student-name-input"
+			name="studentName"
+			label="Student Full Name"
+			autocomplete="off"
+			placeholder="Dela Cruz, Juan"
+			bind:value={studentName}
+			{error}
+			required
+		/>
+		<Button type="submit" variant="primary" size="lg" fullWidth loading={submitting}>
+			Issue Queue Number
 		</Button>
 	</form>
 </section>

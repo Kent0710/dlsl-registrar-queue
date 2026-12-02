@@ -14,10 +14,10 @@
 	class="rounded-2xl border border-line bg-surface p-5 sm:p-6"
 >
 	<div class="flex items-center justify-between gap-3 border-b border-line pb-3">
-		<h2 id="waiting-list-heading" class="text-xs font-semibold tracking-widest text-ink-muted uppercase">
+		<h2 id="waiting-list-heading" class="text-sm font-semibold text-ink">
 			Up Next in Line
 		</h2>
-		<p class="font-mono text-xs text-ink-muted tabular-nums">
+		<p class="text-xs text-ink-muted tabular-nums">
 			{waiting.length} total
 		</p>
 	</div>
@@ -35,7 +35,7 @@
 						? 'border-primary bg-primary-subtle text-primary'
 						: 'border-line bg-surface-subtle text-ink'}"
 				>
-					<span class="font-mono text-lg font-semibold tabular-nums">
+					<span class="text-lg font-semibold tabular-nums">
 						{ticket.ticket_code}
 					</span>
 					<span class="mt-0.5 text-xs text-ink-muted">
@@ -45,8 +45,4 @@
 			{/each}
 		</ol>
 	{/if}
-
-	<p class="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
-		Student names are hidden from the public board in compliance with the Data Privacy Act.
-	</p>
 </section>

@@ -226,11 +226,11 @@ begin
   perform pg_advisory_xact_lock(hashtext('dlsl_registrar_queue_' || v_today::text));
 
   if p_complete_current then
-    update public.queue_tickets
+    update public.queue_tickets as qt
        set status = 'completed',
            completed_at = now()
-     where service_date = v_today
-       and status = 'serving';
+     where qt.service_date = v_today
+       and qt.status = 'serving';
   end if;
 
   select qt.id
@@ -245,12 +245,12 @@ begin
     return;
   end if;
 
-  update public.queue_tickets
+  update public.queue_tickets as qt
      set status = 'serving',
-         call_count = call_count + 1,
+         call_count = qt.call_count + 1,
          last_called_at = now()
-   where id = v_next_id
-   returning * into v_ticket;
+   where qt.id = v_next_id
+   returning qt.* into v_ticket;
 
   select qts.student_name
     into v_student_name

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
 	adminLoginSchema,
+	cancelInviteSchema,
 	enqueueStudentSchema,
 	formatTicketCode,
+	inviteAdminSchema,
+	revokeAdminSchema,
 	ticketIdSchema,
 	ticketLookupSchema
 } from './queue';
@@ -76,9 +79,58 @@ describe('adminLoginSchema and ticketIdSchema', () => {
 		expect(ticketIdSchema.safeParse({ ticketId: 'not-a-uuid' }).success).toBe(false);
 	});
 
-	it('formats queue numbers with zero padding', () => {
-		expect(formatTicketCode(1)).toBe('001');
-		expect(formatTicketCode(42)).toBe('042');
+	it('formats queue numbers without leading zeros', () => {
+		expect(formatTicketCode(1)).toBe('1');
+		expect(formatTicketCode(42)).toBe('42');
 		expect(formatTicketCode(1050)).toBe('1050');
+	});
+});
+
+describe('staff access schemas', () => {
+	it('normalizes email and display name when inviting registrar personnel', () => {
+		const result = inviteAdminSchema.safeParse({
+			email: '  Registrar.Staff@DLSL.EDU.PH ',
+			displayName: '  Maria   Santos  ',
+			role: 'registrar'
+		});
+		expect(result.success).toBe(true);
+		if (result.success) {
+			expect(result.data).toEqual({
+				email: 'registrar.staff@dlsl.edu.ph',
+				displayName: 'Maria Santos',
+				role: 'registrar'
+			});
+		}
+	});
+
+	it('rejects invalid email or short display name when inviting personnel', () => {
+		expect(
+			inviteAdminSchema.safeParse({
+				email: 'not-an-email',
+				displayName: 'Maria Santos',
+				role: 'registrar'
+			}).success
+		).toBe(false);
+
+		expect(
+			inviteAdminSchema.safeParse({
+				email: 'staff@dlsl.edu.ph',
+				displayName: 'A',
+				role: 'supervisor'
+			}).success
+		).toBe(false);
+	});
+
+	it('validates revokeAdminSchema UUID and cancelInviteSchema email normalization', () => {
+		expect(
+			revokeAdminSchema.safeParse({ userId: '550e8400-e29b-41d4-a716-446655440000' }).success
+		).toBe(true);
+		expect(revokeAdminSchema.safeParse({ userId: 'bad-id' }).success).toBe(false);
+
+		const cancelResult = cancelInviteSchema.safeParse({ email: '  Staff@DLSL.EDU.PH ' });
+		expect(cancelResult.success).toBe(true);
+		if (cancelResult.success) {
+			expect(cancelResult.data.email).toBe('staff@dlsl.edu.ph');
+		}
 	});
 });

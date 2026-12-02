@@ -33,7 +33,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		} = await event.locals.supabase.auth.getSession();
 
 		if (sessionError || !session) {
-			return { session: null, user: null, isAdmin: false };
+			return { session: null, user: null, isAdmin: false, adminRole: null };
 		}
 
 		const {
@@ -42,19 +42,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 		} = await event.locals.supabase.auth.getUser();
 
 		if (userError || !user) {
-			return { session: null, user: null, isAdmin: false };
+			return { session: null, user: null, isAdmin: false, adminRole: null };
 		}
 
 		const { data: adminRow } = await event.locals.supabase
 			.from('admin_users')
-			.select('user_id')
+			.select('user_id, role')
 			.eq('user_id', user.id)
 			.maybeSingle();
 
 		return {
 			session,
 			user,
-			isAdmin: Boolean(adminRow)
+			isAdmin: Boolean(adminRow),
+			adminRole: adminRow?.role ?? null
 		};
 	};
 

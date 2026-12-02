@@ -1,27 +1,32 @@
 <script lang="ts">
 	import QRCode from 'qrcode';
+	import { cubicOut } from 'svelte/easing';
+	import { fade, fly } from 'svelte/transition';
 	import Button from '$lib/components/ui/Button.svelte';
 
 	interface Props {
-		ticketCode: string;
-		studentName: string;
+		ticket: { ticketCode: string; studentName: string } | null;
 		onClose: () => void;
 	}
 
-	let { ticketCode, studentName, onClose }: Props = $props();
+	let { ticket, onClose }: Props = $props();
 
 	let qrSvg = $state<string>('');
-	let copied = $state(false);
 
 	const trackingUrl = $derived(
-		typeof window !== 'undefined'
-			? `${window.location.origin}/?ticket=${encodeURIComponent(ticketCode)}`
-			: `/?ticket=${encodeURIComponent(ticketCode)}`
+		ticket
+			? typeof window !== 'undefined'
+				? `${window.location.origin}/?ticket=${encodeURIComponent(ticket.ticketCode)}`
+				: `/?ticket=${encodeURIComponent(ticket.ticketCode)}`
+			: ''
 	);
 
 	$effect(() => {
-		const url = trackingUrl;
-		void QRCode.toString(url, {
+		if (!ticket || !trackingUrl) {
+			qrSvg = '';
+			return;
+		}
+		void QRCode.toString(trackingUrl, {
 			type: 'svg',
 			margin: 1,
 			width: 192,
@@ -34,59 +39,64 @@
 		});
 	});
 
-	async function copyLink() {
-		try {
-			await navigator.clipboard.writeText(trackingUrl);
-			copied = true;
-			setTimeout(() => {
-				copied = false;
-			}, 2000);
-		} catch {
-			// Ignore clipboard failures in restricted contexts
+	function handleKeydown(event: KeyboardEvent) {
+		if (ticket && event.key === 'Escape') {
+			onClose();
 		}
 	}
 </script>
 
-<div
-	role="dialog"
-	aria-modal="true"
-	aria-labelledby="issued-ticket-title"
-	class="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 backdrop-blur-xs sm:items-center"
->
+<svelte:window onkeydown={handleKeydown} />
+
+{#if ticket}
 	<div
-		class="animate-sheet-enter w-full max-w-sm rounded-2xl border border-line bg-surface p-6 text-center shadow-lg"
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby="issued-ticket-title"
+		class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
 	>
-		<p class="text-xs font-semibold tracking-widest text-primary uppercase">
-			Queue Number Issued
-		</p>
-		<h2
-			id="issued-ticket-title"
-			class="mt-2 font-mono text-6xl font-bold tracking-tight text-ink tabular-nums"
+		<button
+			type="button"
+			aria-label="Close modal"
+			onclick={onClose}
+			transition:fade={{ duration: 180, easing: cubicOut }}
+			class="fixed inset-0 cursor-default bg-ink/40 backdrop-blur-xs"
+		></button>
+
+		<div
+			in:fly={{ y: 20, duration: 240, easing: cubicOut, opacity: 0 }}
+			out:fly={{ y: 16, duration: 180, easing: cubicOut, opacity: 0 }}
+			class="relative z-10 w-full max-w-sm rounded-2xl border border-line bg-surface p-6 text-center shadow-lg"
 		>
-			{ticketCode}
-		</h2>
-		<p class="mt-1 text-sm font-medium text-ink-secondary">
-			{studentName}
-		</p>
-
-		<div class="my-5 flex flex-col items-center gap-2 rounded-xl border border-line bg-surface-subtle p-4">
-			{#if qrSvg}
-				<div class="overflow-hidden rounded-lg bg-white p-2">
-					{@html qrSvg}
-				</div>
-			{/if}
-			<p class="text-xs text-ink-muted">
-				Have the student scan this code or enter {ticketCode} on the live queue board.
+			<p class="text-sm font-medium text-primary">
+				Queue Number Issued
 			</p>
-		</div>
+			<h2
+				id="issued-ticket-title"
+				class="mt-2 text-6xl font-bold tracking-tight text-ink tabular-nums"
+			>
+				{ticket.ticketCode}
+			</h2>
+			<p class="mt-1 text-sm font-medium text-ink-secondary">
+				{ticket.studentName}
+			</p>
 
-		<div class="flex flex-col gap-2">
+			<div
+				class="my-5 flex flex-col items-center gap-2 rounded-xl border border-line bg-surface-subtle p-4"
+			>
+				{#if qrSvg}
+					<div class="overflow-hidden rounded-lg bg-white p-2">
+						{@html qrSvg}
+					</div>
+				{/if}
+				<p class="text-xs text-ink-muted">
+					Have the student scan this code or enter {ticket.ticketCode} on the live queue board.
+				</p>
+			</div>
+
 			<Button variant="primary" fullWidth onclick={onClose}>
 				Done
 			</Button>
-			<Button variant="secondary" fullWidth onclick={copyLink}>
-				{copied ? 'Tracking Link Copied' : 'Copy Tracking Link'}
-			</Button>
 		</div>
 	</div>
-</div>
+{/if}

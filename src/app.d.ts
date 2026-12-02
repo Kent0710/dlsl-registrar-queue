@@ -9,12 +9,14 @@ declare global {
 				session: Session | null;
 				user: User | null;
 				isAdmin: boolean;
+				adminRole: 'registrar' | 'supervisor' | null;
 			}>;
 		}
 		interface PageData {
 			session: Session | null;
 			user: User | null;
 			isAdmin: boolean;
+			adminRole: 'registrar' | 'supervisor' | null;
 		}
 	}
 }

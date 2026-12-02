@@ -4,7 +4,8 @@ import { getQueueSnapshot, getTrackedTicketSummary } from './queue';
 
 function makeTicket(
 	queueNumber: number,
-	status: PublicQueueTicket['status']
+	status: PublicQueueTicket['status'],
+	servingWindow: number | null = null
 ): PublicQueueTicket {
 	return {
 		id: `00000000-0000-0000-0000-${String(queueNumber).padStart(12, '0')}`,
@@ -12,6 +13,7 @@ function makeTicket(
 		queue_number: queueNumber,
 		ticket_code: String(queueNumber).padStart(3, '0'),
 		status,
+		serving_window: servingWindow,
 		call_count: status === 'serving' ? 1 : 0,
 		last_called_at: status === 'serving' ? '2026-12-01T01:00:00.000Z' : null,
 		created_at: '2026-12-01T00:00:00.000Z',
@@ -21,35 +23,40 @@ function makeTicket(
 }
 
 describe('getQueueSnapshot', () => {
-	it('partitions serving, waiting, and completed counts accurately', () => {
+	it('partitions serving windows, waiting, and completed counts accurately', () => {
 		const tickets = [
-			makeTicket(1, 'completed'),
-			makeTicket(2, 'serving'),
+			makeTicket(1, 'completed', 1),
+			makeTicket(2, 'serving', 1),
+			makeTicket(6, 'serving', 3),
 			makeTicket(4, 'waiting'),
 			makeTicket(3, 'waiting'),
 			makeTicket(5, 'no_show')
 		];
 
 		const snapshot = getQueueSnapshot(tickets);
-		expect(snapshot.serving?.queue_number).toBe(2);
+		expect(snapshot.servingByWindow[1]?.queue_number).toBe(2);
+		expect(snapshot.servingByWindow[2]).toBeUndefined();
+		expect(snapshot.servingByWindow[3]?.queue_number).toBe(6);
+		expect(snapshot.servingByWindow[4]).toBeUndefined();
 		expect(snapshot.waiting.map((t) => t.queue_number)).toEqual([3, 4]);
 		expect(snapshot.completedCount).toBe(1);
-		expect(snapshot.totalActive).toBe(3);
+		expect(snapshot.totalActive).toBe(4);
 	});
 });
 
 describe('getTrackedTicketSummary', () => {
 	const tickets = [
-		makeTicket(1, 'completed'),
-		makeTicket(2, 'serving'),
+		makeTicket(1, 'completed', 1),
+		makeTicket(2, 'serving', 2),
 		makeTicket(3, 'waiting'),
 		makeTicket(4, 'waiting'),
 		makeTicket(5, 'waiting')
 	];
 
-	it('identifies a serving ticket', () => {
+	it('identifies a serving ticket and its assigned window', () => {
 		const summary = getTrackedTicketSummary(tickets, 2);
 		expect(summary?.isServing).toBe(true);
+		expect(summary?.ticket.serving_window).toBe(2);
 		expect(summary?.isNext).toBe(false);
 		expect(summary?.isDone).toBe(false);
 	});

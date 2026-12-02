@@ -21,7 +21,7 @@
 </script>
 
 <div class="flex flex-col gap-1.5">
-	<label for={id} class="text-xs font-medium tracking-wide text-ink-secondary uppercase">
+	<label for={id} class="text-sm font-medium text-ink-secondary">
 		{label}
 	</label>
 	<input

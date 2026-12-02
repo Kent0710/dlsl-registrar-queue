@@ -35,11 +35,61 @@ export const ticketIdSchema = z.object({
 	ticketId: z.string().uuid('Invalid ticket identifier.')
 });
 
+export const windowNumberSchema = z.coerce
+	.number()
+	.int()
+	.min(1, 'Select a valid window (1 to 12).')
+	.max(12, 'Select a valid window (1 to 12).');
+
+export const toggleWindowSchema = z.object({
+	windowNumber: windowNumberSchema,
+	isOpen: z.enum(['true', 'false']).transform((v) => v === 'true')
+});
+
+export const systemStatusSchema = z.object({
+	mode: z.enum(['open', 'lunch_break', 'closed']),
+	noticeMessage: z
+		.string()
+		.transform((val) => val.trim())
+		.pipe(z.string().max(200, 'Notice message must not exceed 200 characters.'))
+});
+
+export const inviteAdminSchema = z.object({
+	email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+	displayName: z
+		.string()
+		.transform((val) => val.trim().replace(/\s+/g, ' '))
+		.pipe(
+			z
+				.string()
+				.min(2, 'Enter at least 2 characters for the display name.')
+				.max(120, 'Display name must not exceed 120 characters.')
+		),
+	role: z.enum(['registrar', 'supervisor']).default('registrar')
+});
+
+export const revokeAdminSchema = z.object({
+	userId: z.string().uuid('Invalid user identifier.')
+});
+
+export const cancelInviteSchema = z.object({
+	email: z.string().trim().toLowerCase().email('Invalid email address.')
+});
+
+export const callWindowSchema = z.object({
+	windowNumber: windowNumberSchema
+});
+
+export const serveTicketAtWindowSchema = z.object({
+	ticketId: z.string().uuid('Invalid ticket identifier.'),
+	windowNumber: windowNumberSchema
+});
+
 export const ticketStatusSchema = z.object({
 	ticketId: z.string().uuid('Invalid ticket identifier.'),
 	status: z.enum(['waiting', 'serving', 'completed', 'no_show', 'cancelled'])
 });
 
 export function formatTicketCode(queueNumber: number): string {
-	return String(queueNumber).padStart(3, '0');
+	return String(queueNumber);
 }

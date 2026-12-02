@@ -58,6 +58,8 @@ export const actions: Actions = {
 			});
 		}
 
+		await locals.supabase.rpc('claim_admin_access');
+
 		const { isAdmin } = await locals.safeGetSession();
 		if (!isAdmin) {
 			await locals.supabase.auth.signOut();

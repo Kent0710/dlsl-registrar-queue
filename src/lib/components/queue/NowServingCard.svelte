@@ -1,26 +1,23 @@
 <script lang="ts">
-	import type { PublicQueueTicket } from '$lib/database.types';
+	import type { PublicQueueTicket, RegistrarWindowRow } from '$lib/database.types';
 	import { formatManilaTime } from '$lib/utils/queue';
 
 	interface Props {
-		serving: PublicQueueTicket | null;
+		openWindows: RegistrarWindowRow[];
+		servingByWindow: Record<number, PublicQueueTicket>;
 		waitingCount: number;
-		completedCount: number;
 		isConnected: boolean;
 	}
 
-	let { serving, waitingCount, completedCount, isConnected }: Props = $props();
+	let { openWindows, servingByWindow, waitingCount, isConnected }: Props = $props();
 </script>
 
 <section
 	aria-labelledby="now-serving-heading"
-	class="rounded-2xl border border-line bg-surface p-6 transition-colors duration-200 sm:p-8"
+	class="rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 sm:p-6"
 >
 	<div class="flex items-center justify-between gap-3 border-b border-line pb-4">
-		<h1
-			id="now-serving-heading"
-			class="text-xs font-semibold tracking-widest text-ink-muted uppercase"
-		>
+		<h1 id="now-serving-heading" class="text-sm font-semibold text-ink">
 			Now Serving
 		</h1>
 		<p class="text-xs font-medium text-ink-muted">
@@ -28,48 +25,70 @@
 		</p>
 	</div>
 
-	<div class="flex flex-col items-center justify-center py-8 text-center sm:py-10">
-		{#if serving}
-			{#key `${serving.id}-${serving.call_count}`}
-				<div class="animate-ticket-enter flex flex-col items-center gap-2">
-					<p
-						class="font-mono text-6xl font-bold tracking-tight text-primary tabular-nums sm:text-7xl"
-					>
-						{serving.ticket_code}
+	{#if openWindows.length === 0}
+		<div class="py-10 text-center">
+			<p class="text-sm text-ink-muted">
+				All registrar windows are currently closed.
+			</p>
+		</div>
+	{:else if openWindows.length === 1}
+		{@const win = openWindows[0]}
+		{@const ticket = servingByWindow[win.window_number] ?? null}
+		<div class="flex flex-col items-center justify-center py-8 text-center">
+			<p class="text-xs font-medium text-ink-secondary">{win.label}</p>
+			{#if ticket}
+				<div class="mt-2 flex flex-col items-center gap-1">
+					<p class="text-6xl font-bold tracking-tight text-primary tabular-nums">
+						{ticket.ticket_code}
 					</p>
-					<p class="text-sm text-ink-secondary">
-						Proceed to the Registrar Window
-					</p>
-					{#if serving.last_called_at}
+					{#if ticket.last_called_at}
 						<p class="text-xs text-ink-muted">
-							Called at {formatManilaTime(serving.last_called_at)}
-							{#if serving.call_count > 1}
-								&middot; Call #{serving.call_count}
-							{/if}
+							Called {formatManilaTime(ticket.last_called_at)}
 						</p>
 					{/if}
 				</div>
-			{/key}
-		{:else}
-			<div class="flex flex-col items-center gap-2">
-				<p class="font-mono text-5xl font-semibold tracking-tight text-ink-muted tabular-nums">
-					---
-				</p>
-				<p class="text-sm text-ink-muted">
-					No active number being served right now
-				</p>
-			</div>
-		{/if}
-	</div>
+			{:else}
+				<p class="mt-2 text-5xl font-semibold text-ink-muted tabular-nums">---</p>
+				<p class="mt-1 text-xs text-ink-muted">Open and ready</p>
+			{/if}
+		</div>
+	{:else}
+		<div class="grid grid-cols-2 gap-3 py-5">
+			{#each openWindows as win (win.window_number)}
+				{@const ticket = servingByWindow[win.window_number] ?? null}
+				<div
+					class="flex flex-col items-center justify-center rounded-xl border px-3 py-4 text-center transition-colors duration-150 {ticket
+						? 'border-primary/40 bg-primary-subtle'
+						: 'border-line bg-surface-subtle'}"
+				>
+					<p class="text-xs font-medium text-ink-secondary">
+						{win.label}
+					</p>
 
-	<div class="grid grid-cols-2 divide-x divide-line border-t border-line pt-4 text-center">
-		<div class="px-2">
-			<p class="font-mono text-xl font-semibold text-ink tabular-nums">{waitingCount}</p>
-			<p class="text-xs text-ink-muted">Waiting</p>
+					{#if ticket}
+						<div class="mt-1.5 flex flex-col items-center">
+							<p class="text-4xl font-bold tracking-tight text-primary tabular-nums">
+								{ticket.ticket_code}
+							</p>
+							{#if ticket.last_called_at}
+								<p class="mt-1 text-xs text-ink-muted">
+									{formatManilaTime(ticket.last_called_at)}
+								</p>
+							{/if}
+						</div>
+					{:else}
+						<p class="mt-1.5 text-3xl font-semibold text-ink-muted tabular-nums">
+							---
+						</p>
+						<p class="mt-1 text-xs text-ink-muted">Open</p>
+					{/if}
+				</div>
+			{/each}
 		</div>
-		<div class="px-2">
-			<p class="font-mono text-xl font-semibold text-ink tabular-nums">{completedCount}</p>
-			<p class="text-xs text-ink-muted">Served Today</p>
-		</div>
+	{/if}
+
+	<div class="border-t border-line pt-4 text-center">
+		<p class="text-xl font-semibold text-ink tabular-nums">{waitingCount}</p>
+		<p class="text-xs text-ink-muted">Waiting in Line</p>
 	</div>
 </section>

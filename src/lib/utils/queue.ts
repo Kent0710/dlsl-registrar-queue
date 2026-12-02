@@ -18,17 +18,27 @@ export interface TrackedTicketSummary {
 	isDone: boolean;
 }
 
-export function getQueueSnapshot(tickets: PublicQueueTicket[]) {
+export function getQueueSnapshot<T extends PublicQueueTicket>(tickets: T[]) {
 	const sorted = [...tickets].sort((a, b) => a.queue_number - b.queue_number);
-	const serving = sorted.find((t) => t.status === 'serving') ?? null;
+	const servingList = sorted.filter((t) => t.status === 'serving');
+	const servingByWindow: Record<number, T> = {};
+
+	for (const ticket of servingList) {
+		const win = ticket.serving_window ?? 1;
+		servingByWindow[win] = ticket;
+	}
+
+	const serving = servingList[servingList.length - 1] ?? null;
 	const waiting = sorted.filter((t) => t.status === 'waiting');
 	const completedCount = sorted.filter((t) => t.status === 'completed').length;
 
 	return {
 		serving,
+		servingList,
+		servingByWindow,
 		waiting,
 		completedCount,
-		totalActive: (serving ? 1 : 0) + waiting.length
+		totalActive: servingList.length + waiting.length
 	};
 }
 
