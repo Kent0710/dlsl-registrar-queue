@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-	<title>Student Sign In &middot; DLSL Registrar Queue</title>
+	<title>DLSL College Registrar Live Queue</title>
 </svelte:head>
 
 <AuthLanding

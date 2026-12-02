@@ -308,11 +308,7 @@
 </script>
 
 <svelte:head>
-	<title>DLSL Registrar Live Queue</title>
-	<meta
-		name="description"
-		content="Real-time enrollment queueing board for the De La Salle Lipa Registrar Office."
-	/>
+	<title>DLSL College Registrar Live Queue</title>
 </svelte:head>
 
 {#if systemStatus.mode !== 'open'}

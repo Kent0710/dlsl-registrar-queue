@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-	<title>Registrar Staff Sign In &middot; DLSL Queue</title>
+	<title>DLSL College Registrar Queue &middot; Staff Portal</title>
 </svelte:head>
 
 <AuthLanding mode="admin" authError={data.authError} {form} />

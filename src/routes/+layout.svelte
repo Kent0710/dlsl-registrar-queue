@@ -22,6 +22,7 @@
 	);
 	const pageDuration = $derived(prefersReducedMotion ? 0 : 240);
 	const pageOffsetY = $derived(prefersReducedMotion ? 0 : -14);
+	const ogImageUrl = $derived(`${page.url.origin}/images/dlsl-campus-wide.jpg`);
 
 	onMount(() => {
 		const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,6 +34,29 @@
 		return () => motionQuery.removeEventListener('change', handleMotionChange);
 	});
 </script>
+
+<svelte:head>
+	<meta
+		name="description"
+		content="Real-time enrollment queueing and live service window updates from the De La Salle Lipa College Registrar."
+	/>
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="De La Salle Lipa College Registrar" />
+	<meta property="og:title" content="DLSL College Registrar Live Queue" />
+	<meta
+		property="og:description"
+		content="Real-time enrollment queueing and live service window updates from the De La Salle Lipa College Registrar."
+	/>
+	<meta property="og:url" content={page.url.href} />
+	<meta property="og:image" content={ogImageUrl} />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="DLSL College Registrar Live Queue" />
+	<meta
+		name="twitter:description"
+		content="Real-time enrollment queueing and live service window updates from the De La Salle Lipa College Registrar."
+	/>
+	<meta name="twitter:image" content={ogImageUrl} />
+</svelte:head>
 
 <div class="flex min-h-dvh flex-col bg-canvas text-ink">
 	{#if !isAuthPage}
